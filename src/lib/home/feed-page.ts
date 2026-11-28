@@ -7,6 +7,7 @@ import type {
 /** Les flux de l'accueil qui alimentent une rangée paginée. */
 export type HomeFeed =
   | "ongoing"
+  | "new-in-series"
   | "favorites"
   | "reading-lists"
   | "latest-series"
@@ -16,6 +17,7 @@ export type HomeFeed =
 /** Type d'élément rendu par chaque flux. */
 export interface HomeFeedItems {
   ongoing: NormalizedSeries;
+  "new-in-series": NormalizedBook;
   favorites: NormalizedSeries;
   "reading-lists": NormalizedReadingList;
   "latest-series": NormalizedSeries;

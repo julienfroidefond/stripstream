@@ -17,7 +17,7 @@ import { ERROR_CODES } from "@/constants/errorCodes";
 import type { HomeFeedItem, HomeFeedState } from "@/lib/home/feed-page";
 import { loadHomeFeeds, type HomeFeedStates } from "@/lib/home/home-feeds";
 import { loadSurface } from "@/lib/surfaces/load-surface";
-import { Bookmark, Heart, History, LibraryBig, Sparkles } from "lucide-react";
+import { Bookmark, BookOpen, Heart, History, LibraryBig, Sparkles } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -54,6 +54,15 @@ async function HomeStreamingContent() {
           </Suspense>
           <Suspense fallback={<HomeHeroSkeleton />}>
             <ContinueReadingSection state={feeds["continue-reading"]} />
+          </Suspense>
+
+          <Suspense fallback={<HomeCarouselSkeleton icon={BookOpen} />}>
+            <MediaSection
+              feed="new-in-series"
+              state={feeds["new-in-series"]}
+              titleKey="home.sections.new_in_series"
+              iconName="BookOpen"
+            />
           </Suspense>
 
           <Suspense fallback={<HomeCarouselSkeleton icon={LibraryBig} />}>
@@ -121,7 +130,12 @@ async function ContinueReadingSection({
   );
 }
 
-type MediaFeed = "ongoing" | "favorites" | "latest-series" | "recently-read";
+type MediaFeed =
+  | "ongoing"
+  | "new-in-series"
+  | "favorites"
+  | "latest-series"
+  | "recently-read";
 
 async function MediaSection({
   feed,
@@ -182,6 +196,7 @@ function HomePageSkeleton() {
   return (
     <div className="space-y-10 pb-2">
       <HomeHeroSkeleton />
+      <HomeCarouselSkeleton icon={BookOpen} />
       <HomeCarouselSkeleton icon={LibraryBig} />
       <HomeCarouselSkeleton icon={Heart} />
       <HomeRecommendationSkeleton />

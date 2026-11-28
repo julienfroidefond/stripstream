@@ -55,6 +55,16 @@ const feeds = {
     pageRule: "probe",
     load: (provider, _viewer, limit) => provider.getHomeOngoingSeries(limit),
   },
+  "new-in-series": {
+    // Capacité optionnelle (Stripstream) : une absence ne doit pas compter
+    // comme une panne du provider, donc hors de la règle « tout a échoué ».
+    policy: { ...PERSONAL_FEED_POLICY, countsTowardOutage: false },
+    pageRule: "probe",
+    load: (provider, _viewer, limit) =>
+      provider.capabilities.newInSeries
+        ? provider.capabilities.newInSeries.getNewInSeries(limit)
+        : Promise.resolve([]),
+  },
   favorites: {
     // Les favoris restent visibles en anonyme et ne prouvent pas que le
     // provider répond : ils ne comptent pas dans la règle « tout a échoué ».

@@ -120,6 +120,18 @@ export interface DiscoveryCapability {
 }
 
 /**
+ * Nouveaux tomes des séries déjà commencées par le lecteur.
+ * Stripstream uniquement aujourd'hui.
+ */
+export interface NewInSeriesCapability {
+  /**
+   * Livres non lus ajoutés aux séries où le lecteur a terminé au moins un
+   * tome, du plus récent ajout au plus ancien.
+   */
+  getNewInSeries(limit?: number): Promise<NormalizedBook[]>;
+}
+
+/**
  * Favoris stockés par le backend. Un backend sans cette capacité les garde
  * dans le stockage local de l'application (Komga).
  */
@@ -142,6 +154,7 @@ export interface ProviderCapabilities {
   readonly shelf: ShelfCapability | null;
   readonly missingBooks: MissingBooksCapability | null;
   readonly discovery: DiscoveryCapability | null;
+  readonly newInSeries: NewInSeriesCapability | null;
   readonly favorites: FavoritesCapability | null;
 }
 
@@ -158,6 +171,7 @@ export function createProviderCapabilities(
     shelf: null,
     missingBooks: null,
     discovery: null,
+    newInSeries: null,
     favorites: null,
     ...overrides,
   };

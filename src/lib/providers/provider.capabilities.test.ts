@@ -15,6 +15,7 @@ const ALL_CAPABILITIES: ProviderCapabilityKey[] = [
   "shelf",
   "missingBooks",
   "discovery",
+  "newInSeries",
   "favorites",
 ];
 
@@ -41,6 +42,7 @@ describe("provider capabilities", () => {
     expect(provider).not.toHaveProperty("getShelvedSeries");
     expect(provider).not.toHaveProperty("getMissingBooks");
     expect(provider).not.toHaveProperty("getRelatedSeries");
+    expect(provider).not.toHaveProperty("getNewInSeries");
     expect(provider).not.toHaveProperty("getFavorites");
   });
 
