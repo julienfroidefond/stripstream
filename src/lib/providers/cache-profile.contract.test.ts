@@ -48,6 +48,7 @@ function fakeResponse(path: string): unknown {
   if (path.endsWith("/progress")) return { status: "reading", current_page: 3 };
   if (path === "search") return { hits: [], series_hits: [] };
   if (path === "books/ongoing" || path === "series/ongoing") return [];
+  if (path === "books/new-in-series") return [];
   // Communs
   if (path === "libraries") return [];
   if (path.startsWith("books/")) return { id: "b1", readProgress: null };
@@ -189,6 +190,14 @@ describe("cache profiles — Komga and Stripstream hand over the same profile", 
 
     expect(komgaProfiles).toEqual(Array(4).fill(cacheProfile.home()));
     expect(stripstreamProfiles).toEqual(Array(4).fill(cacheProfile.home()));
+  });
+
+  it("new-in-series uses the home profile", async () => {
+    await stripstream().getNewInSeries();
+
+    const profiles = profilesFor((path) => path === "books/new-in-series");
+
+    expect(profiles).toEqual([cacheProfile.home()]);
   });
 
   it("getSeriesById expires with the series' read progress", async () => {

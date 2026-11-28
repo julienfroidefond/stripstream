@@ -119,6 +119,32 @@ describe("loadHomeFeedPage — offset feeds", () => {
     expect(page.hasMore).toBe(true);
   });
 
+  it("routes new-in-series through its capability with the probe limit", async () => {
+    const getNewInSeries = vi.fn(async () => bookList(9));
+    const provider = makeProvider({}, { newInSeries: { getNewInSeries } });
+
+    const page = await loadHomeFeedPage(provider, "new-in-series", 0, VIEWER);
+
+    expect(getNewInSeries).toHaveBeenCalledWith(9);
+    expect(page.items.map((item) => item.id)).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+    ]);
+    expect(page.hasMore).toBe(true);
+  });
+
+  it("settles new-in-series empty when the provider lacks the capability", async () => {
+    const page = await loadHomeFeedPage(makeProvider(), "new-in-series", 0, VIEWER);
+
+    expect(page).toEqual({ items: [], hasMore: false });
+  });
+
   it("pages from the requested offset", async () => {
     const provider = makeProvider({
       getHomeLatestSeries: vi.fn(async () => seriesList(17)),
@@ -238,6 +264,10 @@ describe("registry policy", () => {
       expect(homeFeedPolicy(feed).onFailure).toBe("empty");
     }
     expect(homeFeedPolicy("ongoing").anonymous).toBe("hide");
+    expect(homeFeedPolicy("new-in-series")).toMatchObject({
+      anonymous: "hide",
+      countsTowardOutage: false,
+    });
     expect(homeFeedPolicy("favorites")).toMatchObject({
       anonymous: "load",
       countsTowardOutage: false,

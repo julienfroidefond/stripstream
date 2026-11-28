@@ -77,6 +77,7 @@ export class StripstreamProvider implements IMediaProvider {
       shelf: this,
       missingBooks: this,
       discovery: this,
+      newInSeries: this,
       favorites: this,
     });
   }
@@ -356,6 +357,16 @@ export class StripstreamProvider implements IMediaProvider {
     );
 
     return booksPage.items.map(StripstreamAdapter.toNormalizedBook);
+  }
+
+  async getNewInSeries(limit = 20): Promise<NormalizedBook[]> {
+    const books = await this.transport.request<StripstreamBookItem[]>(
+      "books/new-in-series",
+      { limit: String(limit) },
+      cacheProfile.home()
+    );
+
+    return books.map(StripstreamAdapter.toNormalizedBook);
   }
 
   async getReadingLists(): Promise<NormalizedReadingList[]> {

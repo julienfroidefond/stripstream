@@ -17,7 +17,7 @@ import { GlowLayer, usePointerGlow } from "@/components/motion";
 
 type MediaFeed = Extract<
   HomeFeed,
-  "ongoing" | "favorites" | "latest-series" | "recently-read"
+  "ongoing" | "new-in-series" | "favorites" | "latest-series" | "recently-read"
 >;
 
 interface MediaRowProps {
