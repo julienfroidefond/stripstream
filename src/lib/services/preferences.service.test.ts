@@ -37,6 +37,10 @@ function row(overrides: Partial<PreferencesRow> = {}): PreferencesRow {
     defaultSortOrder: "title",
     showMissingBooks: true,
     hideMissingBooks: false,
+    homeSections: defaultPreferences.homeSections.map(({ id, visible }) => ({
+      id,
+      visible,
+    })),
     createdAt: new Date(0),
     updatedAt: new Date(0),
     ...overrides,

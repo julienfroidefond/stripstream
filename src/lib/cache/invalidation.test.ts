@@ -144,6 +144,12 @@ describe("affectsServerRenderedPreferences", () => {
     expect(affectsServerRenderedPreferences({ showMissingBooks: false })).toBe(true);
   });
 
+  it("revalidates the settings read by the home page", () => {
+    expect(
+      affectsServerRenderedPreferences({ homeSections: defaultPreferences.homeSections })
+    ).toBe(true);
+  });
+
   it("ignores the purely client-side settings", () => {
     expect(affectsServerRenderedPreferences({ hideMissingBooks: true })).toBe(false);
     expect(affectsServerRenderedPreferences({ showThumbnails: false })).toBe(false);
@@ -156,21 +162,32 @@ describe("affectsServerRenderedPreferences", () => {
 });
 
 describe("invalidatePreferences", () => {
-  it("revalidates the per-id pages that render preferences on the server", () => {
+  it("revalidates every server-rendered route when the patch is unknown", () => {
     invalidatePreferences();
 
     expect(updateTag).not.toHaveBeenCalled();
-    expect(revalidatedPaths()).toEqual(["/libraries/[libraryId]", "/series/[seriesId]"]);
+    expect(revalidatedPaths()).toEqual([
+      "/libraries/[libraryId]",
+      "/series/[seriesId]",
+      "/",
+    ]);
     expect(vi.mocked(revalidatePath).mock.calls).toEqual([
       ["/libraries/[libraryId]", "page"],
       ["/series/[seriesId]", "page"],
+      ["/"],
     ]);
   });
 
-  it("revalidates when the patch carries a server-rendered setting", () => {
+  it("revalidates when the patch carries a per-id server-rendered setting", () => {
     invalidatePreferences({ displayMode: displayModePatch });
 
     expect(revalidatedPaths()).toEqual(["/libraries/[libraryId]", "/series/[seriesId]"]);
+  });
+
+  it("revalidates only the home page when the carousels change", () => {
+    invalidatePreferences({ homeSections: defaultPreferences.homeSections });
+
+    expect(revalidatedPaths()).toEqual(["/"]);
   });
 
   it("does not revalidate for a purely client-side setting", () => {

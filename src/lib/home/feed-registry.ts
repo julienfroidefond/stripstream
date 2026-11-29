@@ -2,6 +2,7 @@ import { HOME_FEED_PAGE_SIZE } from "@/constants/homeConstants";
 import { FavoriteService } from "@/lib/services/favorite.service";
 import type { IMediaProvider } from "@/lib/providers/provider.interface";
 import {
+  HOME_FEED_IDS,
   paginateFeed,
   probeLimit,
   type FeedPage,
@@ -104,8 +105,14 @@ const feeds = {
   },
 } satisfies { [F in HomeFeed]: FeedDefinition<HomeFeedItems[F]> };
 
-/** Flux de rangée, dans l'ordre de déclaration du registre. */
-export const HOME_FEEDS = Object.keys(feeds) as HomeFeed[];
+/**
+ * Flux de rangée, dans l'ordre de déclaration du registre.
+ *
+ * `HOME_FEED_IDS` et le `satisfies` ci-dessus se couvrent mutuellement : un
+ * flux ajouté au type exige son entrée de registre, et l'ordre de chargement
+ * reste celui de `HOME_FEED_IDS`.
+ */
+export const HOME_FEEDS: readonly HomeFeed[] = HOME_FEED_IDS;
 
 /** Politique déclarée par l'entrée de registre d'un flux. */
 export function homeFeedPolicy(feed: HomeFeed): HomeFeedPolicy {

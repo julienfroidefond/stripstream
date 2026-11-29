@@ -4,15 +4,22 @@ import type {
   NormalizedSeries,
 } from "@/lib/providers/types";
 
-/** Les flux de l'accueil qui alimentent une rangée paginée. */
-export type HomeFeed =
-  | "ongoing"
-  | "new-in-series"
-  | "favorites"
-  | "reading-lists"
-  | "latest-series"
-  | "recently-read"
-  | "recommendations";
+/**
+ * Les flux de l'accueil qui alimentent une rangée paginée, dans l'ordre de
+ * déclaration du registre (et donc de chargement). L'ordre d'affichage par
+ * défaut vit dans `DEFAULT_HOME_SECTIONS` (`home-sections.ts`).
+ */
+export const HOME_FEED_IDS = [
+  "ongoing",
+  "new-in-series",
+  "favorites",
+  "reading-lists",
+  "latest-series",
+  "recently-read",
+  "recommendations",
+] as const;
+
+export type HomeFeed = (typeof HOME_FEED_IDS)[number];
 
 /** Type d'élément rendu par chaque flux. */
 export interface HomeFeedItems {

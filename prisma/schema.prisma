@@ -83,6 +83,7 @@ model Preferences {
   defaultSortOrder     String   @default("title")
   showMissingBooks     Boolean  @default(true)
   hideMissingBooks     Boolean  @default(false)
+  homeSections         Json?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 

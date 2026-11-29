@@ -193,6 +193,13 @@
         "description": "Afficher uniquement les séries non lues par défaut"
       }
     },
+    "homeSections": {
+      "title": "Carrousels de l'accueil",
+      "description": "Choisissez les carrousels affichés sur la page d'accueil et leur ordre. « Reprendre la lecture » reste toujours en haut.",
+      "toggle": "Afficher {{title}}",
+      "moveUp": "Monter {{title}}",
+      "moveDown": "Descendre {{title}}"
+    },
     "background": {
       "title": "Arrière-plan",
       "description": "Personnalisez l'arrière-plan de votre application.",
