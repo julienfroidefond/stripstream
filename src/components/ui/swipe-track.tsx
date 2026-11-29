@@ -70,6 +70,8 @@ export function SwipeTrack({
   const tweenRef = useRef<gsap.core.Tween | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClick = useRef(false);
+  /** Un resize est arrivé pendant un tween : recentrer à sa fin. */
+  const recenterAfterTween = useRef(false);
   /** Le tween en cours termine un balayage dont `onSwipe` n'est pas parti. */
   const pendingSwipeRef = useRef(false);
   /** Le changement de clé vient d'un balayage validé par un nouvel appui. */
@@ -108,6 +110,7 @@ export function SwipeTrack({
     tweenRef.current?.kill();
     tweenRef.current = null;
     pendingSwipeRef.current = false;
+    recenterAfterTween.current = false;
     // Un appui qui a validé le balayage précédent garde son geste : la piste
     // est déjà recentrée sous le doigt.
     if (keepDragOnKeyChange.current) keepDragOnKeyChange.current = false;
@@ -119,7 +122,15 @@ export function SwipeTrack({
     const root = rootRef.current;
     if (!root) return;
     const observer = new ResizeObserver(() => {
-      if (dragRef.current || tweenRef.current) return;
+      // La largeur sert aussi au relâchement d'un geste en cours.
+      widthRef.current = root.clientWidth;
+      if (dragRef.current) return;
+      if (tweenRef.current) {
+        // Le tween en cours vise l'ancienne largeur : on recentre à sa fin
+        // pour ne pas laisser la piste décalée après un resize.
+        recenterAfterTween.current = true;
+        return;
+      }
       centerTrack();
     });
     observer.observe(root);
@@ -147,10 +158,14 @@ export function SwipeTrack({
         onComplete: () => {
           tweenRef.current = null;
           onComplete?.();
+          if (recenterAfterTween.current) {
+            recenterAfterTween.current = false;
+            centerTrack();
+          }
         },
       });
     },
-    []
+    [centerTrack]
   );
 
   const resetDrag = useCallback(() => {
@@ -205,6 +220,7 @@ export function SwipeTrack({
     tweenRef.current?.kill();
     tweenRef.current = null;
     pendingSwipeRef.current = false;
+    recenterAfterTween.current = false;
 
     onInteractionStartRef.current?.();
     dragRef.current = drag;

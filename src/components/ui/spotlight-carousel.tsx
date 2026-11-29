@@ -30,6 +30,11 @@ import { resolveGoTo, resolveSlidesChange, wrapIndex } from "@/lib/carousel/inde
  */
 const SpotlightStagedContext = createContext(false);
 
+/** Seuil des classes `sm:` qui dimensionnent la couverture et son écart. */
+const WIDE_LAYOUT_QUERY = "(min-width: 40rem)";
+
+type LayoutBucket = "compact" | "wide";
+
 /**
  * Marqueurs de l'entrée en scène, à étaler sur les éléments d'une diapositive :
  * `cover` se pose, `title` voit ses mots monter derrière leur cache, `item`
@@ -85,12 +90,15 @@ export function SpotlightCarousel({
   const [index, setIndex] = useState(0);
   const [backdropFrom, setBackdropFrom] = useState<SpotlightSlide | null>(null);
   const [staged, setStaged] = useState(true);
+  const [layoutBucket, setLayoutBucket] = useState<LayoutBucket>("wide");
   const previousTotal = useRef(total);
   const firstBackdrop = useRef(true);
   const introDone = useRef(false);
   const introTimeline = useRef<gsap.core.Timeline | null>(null);
   const introSplits = useRef<Array<{ revert: () => void }>>([]);
   const backdropTimer = useRef<number | null>(null);
+  const layoutBucketRef = useRef<LayoutBucket>("wide");
+  const layoutSyncedRef = useRef(false);
 
   useEffect(() => {
     if (reduce) return;
@@ -159,6 +167,30 @@ export function SpotlightCarousel({
     });
     setStaged(false);
   }, []);
+
+  // Le passage du layout compact au layout large (Split View iPad, rotation)
+  // change la largeur de la couverture et l'écart du texte. Safari peut alors
+  // garder le calque de texte de l'ancienne mise en page : on remonte les
+  // diapositives à chaque franchissement du seuil pour repartir d'un rendu net.
+  useEffect(() => {
+    const media = window.matchMedia(WIDE_LAYOUT_QUERY);
+    const sync = () => {
+      const next: LayoutBucket = media.matches ? "wide" : "compact";
+      if (layoutBucketRef.current === next) {
+        layoutSyncedRef.current = true;
+        return;
+      }
+      const initial = !layoutSyncedRef.current;
+      layoutSyncedRef.current = true;
+      layoutBucketRef.current = next;
+      // Au premier passage, l'intro n'a pas encore démarré : la laisser jouer.
+      if (!initial) settleIntro();
+      setLayoutBucket(next);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [settleIntro]);
 
   const showBackdropFrom = useCallback((from: SpotlightSlide | null) => {
     if (!from) return;
@@ -301,13 +333,22 @@ export function SpotlightCarousel({
 
   const renderAdjacent = (adjacent: SpotlightSlide | undefined) =>
     adjacent ? (
-      <SpotlightStagedContext.Provider value={false}>
+      // La clé force un remontage à chaque changement de voisine (et de
+      // layout) : sans elle, Safari garde parfois le calque de texte de
+      // l'ancienne diapositive, laissé à la mise en page précédente.
+      <SpotlightStagedContext.Provider
+        key={`${adjacent.key}:${layoutBucket}`}
+        value={false}
+      >
         {adjacent.content}
       </SpotlightStagedContext.Provider>
     ) : null;
 
   const currentContent = (
-    <SpotlightStagedContext.Provider value={staged}>
+    <SpotlightStagedContext.Provider
+      key={`${slide.key}:${layoutBucket}`}
+      value={staged}
+    >
       {slide.content}
     </SpotlightStagedContext.Provider>
   );
