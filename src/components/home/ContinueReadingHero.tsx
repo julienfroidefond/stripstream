@@ -224,7 +224,7 @@ function HeroSlide({
       </div>
 
       {/* Content */}
-      <div data-hero-tilt="copy" className="hero-depth-copy flex flex-1 flex-col justify-center gap-4 text-center text-foreground sm:text-left">
+      <div data-hero-tilt="copy" className="hero-depth-copy flex min-w-0 flex-1 flex-col justify-center gap-4 text-center text-foreground sm:text-left">
         <div
           className="flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-primary sm:justify-start"
           {...stagedItem}
@@ -233,7 +233,7 @@ function HeroSlide({
           {t("home.hero.label")}
         </div>
 
-        <h2 className="font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
+        <h2 className="font-display max-w-full wrap-anywhere text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
           <HeroTitle
             text={seriesName ?? volumeLabel ?? bookTitle}
             intro={intro}
