@@ -111,7 +111,7 @@ export function SeriesSpotlightSlide({
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center gap-4 text-center text-foreground sm:text-left">
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 text-center text-foreground sm:text-left">
         <div
           className="flex flex-wrap items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-primary sm:justify-start"
           {...staging.item}
@@ -138,8 +138,8 @@ export function SeriesSpotlightSlide({
           </p>
         )}
 
-        <h2 className="font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
-          <span className="inline-block" {...staging.title}>{series.name}</span>
+        <h2 className="font-display max-w-full wrap-anywhere text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
+          <span className="inline-block max-w-full" {...staging.title}>{series.name}</span>
         </h2>
 
         {(authorsText || series.startYear != null) && (
