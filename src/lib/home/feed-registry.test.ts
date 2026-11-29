@@ -332,6 +332,79 @@ describe("loadHomeFeeds — anonymous mode", () => {
   });
 });
 
+describe("loadHomeFeeds — configured carousels", () => {
+  it("does not query a carousel hidden by the user and settles it hidden", async () => {
+    const provider = makeProvider({
+      getHomeLatestSeries: vi.fn(async () => seriesList(2)),
+    });
+
+    const { feeds } = loadHomeFeeds(
+      provider,
+      { isAnonymous: false, userId: 7 },
+      {
+        carousels: [
+          { id: "latest-series", visible: false },
+          { id: "ongoing", visible: true },
+        ],
+      }
+    );
+
+    expect(provider.getHomeLatestSeries).not.toHaveBeenCalled();
+    await expect(feeds["latest-series"]).resolves.toEqual({
+      status: "hidden",
+      page: { items: [], hasMore: false },
+    });
+    await expect(feeds.ongoing).resolves.toMatchObject({ status: "loaded" });
+  });
+
+  it("ignores user-hidden feeds when deciding the outage", async () => {
+    const provider = makeProvider({
+      getHomeOngoingSeries: failing(),
+      getHomeLatestSeries: failing(),
+      getHomeRecentlyRead: failing(),
+      getHomeContinueReadingData: failing(),
+    });
+
+    // Sans la rangée « listes » (capacité absente, donc chargée vide), toutes
+    // les sections comptées visibles échouent : c'est bien une panne.
+    const { outage } = loadHomeFeeds(
+      provider,
+      { isAnonymous: false, userId: 7 },
+      { carousels: [{ id: "reading-lists", visible: false }] }
+    );
+    await expect(outage).resolves.toBe(true);
+
+    // Visible, la rangée vide prouve que le provider répond : pas de panne.
+    await expect(
+      loadHomeFeeds(provider, { isAnonymous: false, userId: 7 }).outage
+    ).resolves.toBe(false);
+  });
+
+  it("keeps the hero independent from a hidden ongoing carousel", async () => {
+    const ongoing = vi.fn(async () => [series("s1")]);
+    const provider = makeProvider({
+      getHomeOngoingSeries: ongoing,
+      getHomeContinueReadingData: vi.fn(async () => ({
+        onDeck: [{ ...book("b1"), seriesId: "s1" }],
+        ongoingBooks: [],
+      })),
+    });
+
+    const { feeds } = loadHomeFeeds(
+      provider,
+      { isAnonymous: false, userId: 7 },
+      { carousels: [{ id: "ongoing", visible: false }] }
+    );
+
+    await expect(feeds["continue-reading"]).resolves.toMatchObject({
+      status: "loaded",
+    });
+    // La rangée masquée n'est pas chargée ; seul le hero amorce son pool.
+    await expect(feeds.ongoing).resolves.toMatchObject({ status: "hidden" });
+    expect(ongoing).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("loadHomeFeeds — failures", () => {
   it("renders a failing feed empty and keeps the others", async () => {
     const provider = makeProvider({

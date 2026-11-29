@@ -1,3 +1,8 @@
+import {
+  defaultHomeSections,
+  type HomeSectionPreference,
+} from "@/lib/home/home-sections";
+
 export type BackgroundType = "default" | "gradient" | "image" | "komga-random";
 
 export interface BackgroundPreferences {
@@ -35,6 +40,8 @@ export interface UserPreferences {
   defaultSortOrder: SortOrder;
   showMissingBooks: boolean;
   hideMissingBooks: boolean;
+  /** Carrousels de l'accueil, dans l'ordre d'affichage choisi par l'utilisateur. */
+  homeSections: HomeSectionPreference[];
 }
 
 export const defaultPreferences: UserPreferences = {
@@ -60,6 +67,7 @@ export const defaultPreferences: UserPreferences = {
   defaultSortOrder: "title",
   showMissingBooks: true,
   hideMissingBooks: false,
+  homeSections: defaultHomeSections(),
 };
 
 // Dégradés prédéfinis

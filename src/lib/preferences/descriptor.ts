@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { normalizeHomeSections } from "@/lib/home/home-sections";
 import { normalizeDisplayMode } from "@/lib/preferences/display";
 import {
   defaultPreferences,
@@ -31,7 +32,8 @@ export type PreferenceColumn =
   | "readerPageTurn"
   | "defaultSortOrder"
   | "showMissingBooks"
-  | "hideMissingBooks";
+  | "hideMissingBooks"
+  | "homeSections";
 
 /** Valeur prête à être écrite dans une colonne de préférence. */
 type ColumnValue = boolean | number | string | Prisma.InputJsonValue;
@@ -84,6 +86,13 @@ const displayMode: PreferenceField<UserPreferences["displayMode"]> = {
     normalizeDisplayMode(value) as unknown as Prisma.InputJsonValue,
 };
 
+const homeSections: PreferenceField<UserPreferences["homeSections"]> = {
+  column: "homeSections",
+  defaultValue: defaultPreferences.homeSections,
+  read: (row) => normalizeHomeSections(row.homeSections),
+  write: (value) => normalizeHomeSections(value) as unknown as Prisma.InputJsonValue,
+};
+
 const background: PreferenceField<UserPreferences["background"]> = {
   column: "background",
   defaultValue: defaultPreferences.background,
@@ -109,6 +118,7 @@ export const preferenceFields: PreferenceFields = {
   defaultSortOrder: scalar("defaultSortOrder", defaultPreferences.defaultSortOrder),
   showMissingBooks: scalar("showMissingBooks", defaultPreferences.showMissingBooks),
   hideMissingBooks: scalar("hideMissingBooks", defaultPreferences.hideMissingBooks),
+  homeSections,
 };
 
 function fields(): Array<[keyof UserPreferences, PreferenceField<unknown>]> {

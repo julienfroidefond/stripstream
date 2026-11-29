@@ -87,9 +87,14 @@ const SERVER_RENDERED_PREFERENCE_KEYS = [
   "showMissingBooks",
 ] as const satisfies ReadonlyArray<keyof UserPreferences>;
 
+/** Réglages que seul le rendu serveur de l'accueil lit. */
+const HOME_RENDERED_PREFERENCE_KEYS = [
+  "homeSections",
+] as const satisfies ReadonlyArray<keyof UserPreferences>;
+
 /**
- * Indique si une écriture de préférences peut modifier le rendu serveur d'une
- * page per-id. `usePaginatedGrid` enregistre aussi des réglages purement
+ * Indique si une écriture de préférences peut modifier le rendu serveur (pages
+ * per-id ou accueil). `usePaginatedGrid` enregistre aussi des réglages purement
  * client (fond, lecteur, vignettes, masquage local des tomes manquants) : sans
  * ce filtre, chaque bascule jetterait le Router Cache de toutes les pages de
  * bibliothèque et de série.
@@ -106,7 +111,9 @@ const SERVER_RENDERED_PREFERENCE_KEYS = [
  */
 export function affectsServerRenderedPreferences(patch?: PreferencesPatch): boolean {
   if (!patch) return true;
-  return SERVER_RENDERED_PREFERENCE_KEYS.some((key) => patch[key] !== undefined);
+  return [...SERVER_RENDERED_PREFERENCE_KEYS, ...HOME_RENDERED_PREFERENCE_KEYS].some(
+    (key) => patch[key] !== undefined
+  );
 }
 
 /**
@@ -116,13 +123,22 @@ export function affectsServerRenderedPreferences(patch?: PreferencesPatch): bool
  * préférences. Depuis une Server Action, `revalidatePath` invalide le Router
  * Cache client de l'appelant ; la portée `"page"` est celle qu'exige un
  * segment dynamique (utile aussi si la recette est appelée depuis un Route
- * Handler). Les réglages purement client ne revalident aucune route.
+ * Handler). Les réglages purement client ne revalident aucune route, et
+ * l'ordre des carrousels ne revalide que l'accueil.
  */
 export function invalidatePreferences(patch?: PreferencesPatch): void {
-  if (!affectsServerRenderedPreferences(patch)) return;
+  const revalidatePerId =
+    !patch ||
+    SERVER_RENDERED_PREFERENCE_KEYS.some((key) => patch[key] !== undefined);
+  const revalidateHome =
+    !patch ||
+    HOME_RENDERED_PREFERENCE_KEYS.some((key) => patch[key] !== undefined);
 
-  revalidatePath("/libraries/[libraryId]", "page");
-  revalidatePath("/series/[seriesId]", "page");
+  if (revalidatePerId) {
+    revalidatePath("/libraries/[libraryId]", "page");
+    revalidatePath("/series/[seriesId]", "page");
+  }
+  if (revalidateHome) revalidatePath("/");
 }
 
 export type RefreshScope = "home" | "library" | "series" | "book";

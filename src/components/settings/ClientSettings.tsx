@@ -6,6 +6,7 @@ import type { ErrorCode } from "@/constants/errorCodes";
 import type { ConnectionLists } from "@/lib/connections/types";
 import { useTranslate } from "@/hooks/useTranslate";
 import { DisplaySettings } from "./DisplaySettings";
+import { HomeSectionsSettings } from "./HomeSectionsSettings";
 import { ConnectionsSettings } from "./ConnectionsSettings";
 import { BackgroundSettings } from "./BackgroundSettings";
 import { AdvancedSettings } from "./AdvancedSettings";
@@ -82,6 +83,7 @@ export function ClientSettings({
 
           <TabsContent value="display" className="mt-6 space-y-6">
             <DisplaySettings />
+            <HomeSectionsSettings />
             <BackgroundSettings initialLibraries={initialLibraries} />
           </TabsContent>
 

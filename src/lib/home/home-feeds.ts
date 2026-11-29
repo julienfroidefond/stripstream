@@ -19,6 +19,11 @@ import {
   homeFeedPolicy,
   loadHomeFeedPage,
 } from "./feed-registry";
+import {
+  defaultHomeSections,
+  normalizeHomeSections,
+  type HomeSectionPreference,
+} from "./home-sections";
 
 /**
  * Sections de l'accueil : les rangées du registre plus le hero
@@ -38,7 +43,7 @@ export type HomeSectionPage<S extends HomeSection = HomeSection> = FeedPage<
 /** Le hero est personnel : masqué en anonyme, compté dans la règle d'échec. */
 export const CONTINUE_READING_POLICY: HomeFeedPolicy = PERSONAL_FEED_POLICY;
 
-/** Ordre de rendu des sections chargées par le serveur. */
+/** Sections chargées par le serveur : le hero puis les carrousels du registre. */
 export const HOME_SECTIONS: readonly HomeSection[] = [
   "continue-reading",
   ...HOME_FEEDS,
@@ -55,6 +60,17 @@ export function homeSectionPolicy(section: HomeSection): HomeFeedPolicy {
 export type HomeFeedStates = {
   [S in HomeSection]: Promise<HomeFeedState<HomeSectionItems[S]>>;
 };
+
+/**
+ * Réglage d'affichage de l'accueil.
+ *
+ * Les carrousels arrivent déjà dans l'ordre voulu par l'utilisateur ; un
+ * carrousel masqué n'est jamais requêté et se règle en `hidden`.
+ */
+export interface HomeFeedLayout {
+  /** Carrousels configurés, dans l'ordre d'affichage. Par défaut : tous visibles. */
+  carousels?: readonly HomeSectionPreference[];
+}
 
 export interface HomeFeeds {
   feeds: HomeFeedStates;
@@ -98,10 +114,22 @@ function settleSection<T>(
  */
 export function loadHomeFeeds(
   provider: IMediaProvider,
-  context: HomeFeedContext
+  context: HomeFeedContext,
+  { carousels: configured }: HomeFeedLayout = {}
 ): HomeFeeds {
+  const carousels = configured
+    ? normalizeHomeSections(configured)
+    : defaultHomeSections();
+  const hiddenCarousels = new Set(
+    carousels.filter((carousel) => !carousel.visible).map((carousel) => carousel.id)
+  );
+
   const rowState = <F extends HomeFeed>(feed: F) =>
-    settleSection(feed, context, () => loadHomeFeedPage(provider, feed, 0, context));
+    hiddenCarousels.has(feed)
+      ? settledState<HomeFeedItems[F]>("hidden")
+      : settleSection(feed, context, () =>
+          loadHomeFeedPage(provider, feed, 0, context)
+        );
 
   const rows = Object.fromEntries(
     HOME_FEEDS.map((feed) => [feed, rowState(feed)])
@@ -111,7 +139,8 @@ export function loadHomeFeeds(
   // promesse pour lancer sa propre requête en parallèle (ADR 0013). Si la
   // rangée est masquée, le hero amorce lui-même son pool.
   const knownSeries: Promise<readonly NormalizedSeries[]> | undefined =
-    isHomeFeedHidden(homeFeedPolicy("ongoing"), context)
+    isHomeFeedHidden(homeFeedPolicy("ongoing"), context) ||
+    hiddenCarousels.has("ongoing")
       ? undefined
       : rows.ongoing.then((state) => state.page.items);
 
@@ -123,6 +152,10 @@ export function loadHomeFeeds(
   };
 
   const counted = HOME_SECTIONS.filter((section) => {
+    if (section !== "continue-reading" && hiddenCarousels.has(section)) {
+      return false;
+    }
+
     const policy = homeSectionPolicy(section);
     return (
       policy.countsTowardOutage &&

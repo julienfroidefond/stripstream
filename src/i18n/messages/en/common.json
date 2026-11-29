@@ -193,6 +193,13 @@
         "description": "Show only unread series by default"
       }
     },
+    "homeSections": {
+      "title": "Home carousels",
+      "description": "Choose which carousels appear on the home page and their order. “Continue reading” always stays at the top.",
+      "toggle": "Show {{title}}",
+      "moveUp": "Move {{title}} up",
+      "moveDown": "Move {{title}} down"
+    },
     "background": {
       "title": "Background",
       "description": "Customize your application background.",
