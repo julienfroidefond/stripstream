@@ -10,6 +10,7 @@ import { CountUp, Magnetic, ProgressFill } from "@/components/motion";
 import { useAnonymous } from "@/contexts/AnonymousContext";
 import { useCoverInteraction } from "@/hooks/useCoverInteraction";
 import { useTranslate } from "@/hooks/useTranslate";
+import { bookSpotlightHeading } from "@/lib/books/spotlight-title";
 import type { NormalizedBook } from "@/lib/providers/types";
 
 interface BookSpotlightSlideProps {
@@ -31,8 +32,13 @@ export function BookSpotlightSlide({ book, onOpen, eyebrow }: BookSpotlightSlide
   const { active, handlers } = useCoverInteraction<HTMLButtonElement>();
 
   const volumeLabel = book.number ? t("navigation.volume", { number: book.number }) : null;
-  const title = book.title?.trim() || volumeLabel || "";
-  const showVolume = Boolean(book.title?.trim() && volumeLabel);
+  // Même hiérarchie que « Reprendre la lecture » : la série porte le titre et
+  // le tome s'affiche en suffixe, au lieu du nom de fichier du tome.
+  const {
+    title,
+    volumeSuffix: titleVolume,
+    showVolumeInMeta: showVolume,
+  } = bookSpotlightHeading(book, volumeLabel);
   const pagesLabel =
     book.pageCount > 0
       ? `${book.pageCount} ${book.pageCount > 1 ? t("books.pages_plural") : t("books.pages")}`
@@ -93,6 +99,14 @@ export function BookSpotlightSlide({ book, onOpen, eyebrow }: BookSpotlightSlide
 
         <h2 className="font-display max-w-full wrap-anywhere text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
           <span className="inline-block max-w-full" {...staging.title}>{title}</span>
+          {titleVolume && (
+            <span
+              className="ml-3 inline-block align-middle text-lg font-normal text-muted-foreground sm:text-xl"
+              {...staging.item}
+            >
+              {titleVolume}
+            </span>
+          )}
         </h2>
 
         {(showVolume || pagesLabel) && (
