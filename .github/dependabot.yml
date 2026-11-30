@@ -90,6 +90,11 @@ updates:
       - "github-actions"
     commit-message:
       prefix: "ci(deps)"
+    ignore:
+      # The OpenCode GitHub Action was removed upstream in v2 (anomalyco/opencode#59032):
+      # the `github/action.yml` path no longer exists, but the `github-v1.x.y` tags stay
+      # pinned, so the workflow keeps working on v1.19.5. Never bump it to a v2 release.
+      - dependency-name: "anomalyco/opencode*"
     groups:
       github-actions:
         patterns:

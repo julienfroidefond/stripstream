@@ -46,6 +46,15 @@ runs code from the pull request.
 
 ## Known exceptions
 
+### `anomalyco/opencode/github` stays on v1.19.5
+
+The OpenCode GitHub Action was removed upstream in v2 (`anomalyco/opencode#59032`): the
+`github/action.yml` path no longer exists in the v2 releases, so a v2 bump makes the workflow fail
+with "action not found". The `github-v1.x.y` tags stay pinned and functional, and
+`.github/workflows/opencode.yml` references v1.19.5 by commit. Dependabot therefore ignores
+`anomalyco/opencode*` in the `github-actions` ecosystem. Remove the ignore only when the workflow
+migrates to a supported replacement.
+
 ### Overrides stay in `package.json` (`pnpm.overrides`)
 
 The project pins `packageManager: pnpm@9.0.0` (also used by CI through `pnpm/action-setup` and by
