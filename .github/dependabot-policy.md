@@ -57,13 +57,13 @@ migrates to a supported replacement.
 
 ### Overrides stay in `package.json` (`pnpm.overrides`)
 
-The project pins `packageManager: pnpm@9.0.0` (also used by CI through `pnpm/action-setup` and by
-the Dockerfile). pnpm 9 reads overrides from `package.json` only: moving them to
-`pnpm-workspace.yaml` makes `pnpm install --frozen-lockfile` fail with
-`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH` (and pnpm 9 requires a `packages:` field there). The
-`"pnpm" field … no longer read` warning comes from a newer global pnpm that delegates to 9.0.0 and
-is harmless. Move the overrides together with a pnpm major upgrade (packageManager, Dockerfile and
-`onlyBuiltDependencies` for the native modules), not before.
+The project pins `packageManager: pnpm@10.34.9` (also used by CI through `pnpm/action-setup` and by
+the Dockerfile). pnpm 10 still reads `pnpm.overrides` and `pnpm.onlyBuiltDependencies` from
+`package.json`, so the overrides stay there and the repository has no `pnpm-workspace.yaml`. It is
+pnpm 11 that stops reading the field (`The "pnpm" field … no longer read`, keys ignored); the
+settings then move to `pnpm-workspace.yaml`, which requires a `packages:` field. Move the overrides
+together with that pnpm major upgrade (packageManager, Dockerfile and `onlyBuiltDependencies` for the
+native modules), not before.
 
 ### `minimatch` 10 consumers run on 11 (dev-only)
 
