@@ -69,8 +69,23 @@ native modules), not before.
 
 `eslint`, `@eslint/config-array` and `@typescript-eslint/typescript-estree` request `minimatch@^10`
 and import the named `minimatch` export, which 11 keeps. The `minimatch@10` override is
-`>=11.0.1 <12`, the patched range of the globparts DoS advisory (Dependabot alert #12); `pnpm lint`
-passes with it.
+`>=11.0.10 <12`, the patched range of both the globparts DoS advisory (Dependabot alert #12) and
+the shared-matcher-cache advisory (alert #14); `pnpm lint` passes with it.
+
+Those three packages now also request `minimatch@^11` directly, which the version-pinned
+`minimatch@10` override does not cover: the `minimatch@11` override (`>=11.0.10 <12`) keeps every
+11.x consumer above the alert #14 fix. Bump both floors together when a new minimatch advisory
+lands.
+
+### `cross-spawn` 7 floor
+
+`eslint` and `foreground-child` (via `@prisma/dev` ← `prisma`) request `cross-spawn@^7.0.6`. The
+`cross-spawn@7` override is `>=7.1.1 <8`, the patched range of the three December 2026 Windows
+argument/command-injection advisories (CVE-2026-137197, -137198 and -137199, the last one
+critical). Only two of the three had a Dependabot alert when the floor was added, so **do not lower
+it to 7.1.0**. Both chains are dev-only (`pnpm audit --prod` is clean), but the production image
+copies the whole `node_modules` for the Prisma CLI, so the package still shows up in the Trivy image
+scan.
 
 ### `minimatch` 3.1.5 (dev-only, alert dismissed)
 
