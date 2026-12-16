@@ -38,7 +38,12 @@ Repository settings, not code:
 
 - "Allow auto-merge" enabled;
 - `Quality (lint · typecheck · build)` required on `main` (see
-  [`workflows/README.md`](./workflows/README.md#required-status-check)).
+  [`workflows/README.md`](./workflows/README.md#required-status-check));
+- a repository Actions policy allowing `pull_request_target` on
+  `.github/workflows/dependabot-auto-merge.yml` for the `dependabot[bot]` actor. Since
+  2026-12-02 GitHub blocks `pull_request_target` by default in public repositories that have no
+  explicit event policy, so without it every run fails at startup (`startup_failure`, zero jobs).
+  The policy is repository configuration, not stored in the repository.
 
 `dependabot-auto-merge.yml` uses `pull_request_target` because a `pull_request`-triggered run gets a
 read-only `GITHUB_TOKEN` from Dependabot and cannot enable auto-merge. The job never checks out or
