@@ -201,6 +201,7 @@ export class StripstreamAdapter {
       tags: [],
       createdAt: null,
       startYear: series.start_year ?? null,
+      ageRating: series.min_age ?? null,
       missingCount: series.missing_count ?? null,
       seriesStatus: series.series_status ?? null,
       communityScore: series.community_score ?? null,

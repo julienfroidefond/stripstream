@@ -48,7 +48,7 @@ export interface NormalizedSeries {
   tags?: string[];
   createdAt?: string | null;
   startYear?: number | null;
-  /** Recommended minimum age (Komga metadata); `0` means all ages. */
+  /** Recommended minimum age (Komga `metadata.ageRating` or Librarian `min_age`); `0` means all ages. */
   ageRating?: number | null;
   missingCount?: number | null;
   seriesStatus?: string | null;

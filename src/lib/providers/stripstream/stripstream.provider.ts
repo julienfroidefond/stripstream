@@ -202,6 +202,7 @@ export class StripstreamProvider implements IMediaProvider {
         authors: metadata.authors.map((name) => ({ name, role: "writer" })),
         genres: metadata.genres ?? [],
         startYear: metadata.start_year ?? series.startYear ?? null,
+        ageRating: metadata.min_age ?? series.ageRating ?? null,
       };
     } catch {
       return series;

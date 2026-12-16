@@ -72,6 +72,8 @@ export interface StripstreamSeriesItem {
   authors?: string[] | null;
   description?: string | null;
   start_year?: number | null;
+  /** Recommended minimum age in years (0 = all ages), if known. */
+  min_age?: number | null;
   /**
    * Aggregate community rating on the 0-5 scale — average of approved providers
    * (`provider_rating / provider_rating_scale * 5`). Displayed as /10 by doubling.
@@ -133,6 +135,8 @@ export interface StripstreamSeriesMetadata {
   publishers: string[];
   description?: string | null;
   start_year?: number | null;
+  /** Recommended minimum age in years (0 = all ages), if known. */
+  min_age?: number | null;
   book_author?: string | null;
   book_language?: string | null;
 }

@@ -279,6 +279,7 @@ describe("StripstreamAdapter.toNormalizedSeries", () => {
         authors: ["Auteur"],
         genres: ["Action"],
         start_year: 2010,
+        min_age: 12,
         missing_count: 2,
         series_status: "ONGOING",
         community_score: 4,
@@ -302,6 +303,7 @@ describe("StripstreamAdapter.toNormalizedSeries", () => {
       tags: [],
       createdAt: null,
       startYear: 2010,
+      ageRating: 12,
       missingCount: 2,
       seriesStatus: "ONGOING",
       communityScore: 4,
@@ -312,6 +314,10 @@ describe("StripstreamAdapter.toNormalizedSeries", () => {
 
   it("defaults lastReadAt to null when the API omits it", () => {
     expect(StripstreamAdapter.toNormalizedSeries(makeSeriesItem()).lastReadAt).toBeNull();
+  });
+
+  it("defaults ageRating to null when min_age is unknown", () => {
+    expect(StripstreamAdapter.toNormalizedSeries(makeSeriesItem()).ageRating).toBeNull();
   });
 
   it("defaults shelvedAt to null when the series is not shelved", () => {

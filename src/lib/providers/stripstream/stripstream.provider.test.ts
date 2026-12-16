@@ -80,6 +80,44 @@ describe("StripstreamProvider.getBooks series id resolution", () => {
   });
 });
 
+describe("StripstreamProvider.getSeriesById", () => {
+  const DETAILS = {
+    series_id: "series-1",
+    name: "Gleipnir",
+    book_count: 14,
+    books_read_count: 14,
+    first_book_id: "book-1",
+    library_id: "lib-1",
+  };
+  const METADATA = {
+    authors: ["Sun Takeda"],
+    genres: ["Mature"],
+    publishers: [],
+  };
+
+  it("maps the series age rating from metadata min_age", async () => {
+    stubFetch([
+      ["/series/series-1/details", () => jsonResponse({ ...DETAILS, min_age: null })],
+      ["/series/series-1/metadata", () => jsonResponse({ ...METADATA, min_age: 16 })],
+    ]);
+
+    const series = await provider().getSeriesById("series-1");
+
+    expect(series?.ageRating).toBe(16);
+  });
+
+  it("keeps the details min_age when metadata omits it", async () => {
+    stubFetch([
+      ["/series/series-1/details", () => jsonResponse({ ...DETAILS, min_age: 12 })],
+      ["/series/series-1/metadata", () => jsonResponse(METADATA)],
+    ]);
+
+    const series = await provider().getSeriesById("series-1");
+
+    expect(series?.ageRating).toBe(12);
+  });
+});
+
 describe("StripstreamProvider.getNextBook", () => {
   const SERIES_SIZE = 260;
   const PAGE_SIZE = 200;
