@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 
-import { Book, BookCheck, BookOpen, BookMarked, BookX, ArchiveRestore, Snowflake, Star, StarOff, User, CircleDot, CircleCheck, CirclePause, CircleX, Calendar, Loader2 } from "lucide-react";
+import { Book, BookCheck, BookOpen, BookMarked, BookX, ArchiveRestore, Snowflake, Star, StarOff, User, Users, CircleDot, CircleCheck, CirclePause, CircleX, Calendar, Loader2 } from "lucide-react";
 import type { NormalizedSeries } from "@/lib/providers/types";
 import { useRef, useState } from "react";
 import { RefreshButton } from "@/components/common/RefreshButton";
@@ -154,6 +154,13 @@ export const SeriesHeader = ({
   const authorsText = series.authors?.length
     ? series.authors.map((a) => a.name).join(", ")
     : null;
+  const ageRating = series.ageRating ?? null;
+  const ageRatingText =
+    ageRating === null
+      ? null
+      : ageRating <= 0
+        ? t("series.header.ageRating.allAges")
+        : t("series.header.ageRating.plus", { age: ageRating });
 
   return (
     <div ref={headerRef} className="relative w-screen -ml-[calc((100vw-100%)/2)] overflow-hidden">
@@ -198,7 +205,7 @@ export const SeriesHeader = ({
             <h1 className="font-display text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
               <span data-banner-title>{series.name}</span>
             </h1>
-            {(authorsText || series.startYear != null) && (
+            {(authorsText || series.startYear != null || ageRatingText) && (
               <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground md:justify-start">
                 {authorsText && (
                   <span className="flex items-center gap-1.5">
@@ -210,6 +217,15 @@ export const SeriesHeader = ({
                   <span className="flex items-center gap-1.5 tabular-nums">
                     <Calendar className="h-3.5 w-3.5 shrink-0" />
                     {series.startYear}
+                  </span>
+                )}
+                {ageRatingText && (
+                  <span
+                    className="flex items-center gap-1.5 tabular-nums"
+                    title={t("series.header.ageRating.label")}
+                  >
+                    <Users className="h-3.5 w-3.5 shrink-0" />
+                    {ageRatingText}
                   </span>
                 )}
               </div>

@@ -194,7 +194,15 @@ describe("KomgaAdapter.toNormalizedSeries", () => {
       genres: ["Action"],
       tags: ["tag"],
       createdAt: "2026-01-01T00:00:00Z",
+      ageRating: null,
     });
+  });
+
+  it("maps the series age rating from metadata", () => {
+    const series = makeSeries({
+      metadata: { ...makeSeries().metadata, ageRating: 12 },
+    });
+    expect(KomgaAdapter.toNormalizedSeries(series).ageRating).toBe(12);
   });
 
   it("falls back to the series name and null metadata", () => {
@@ -206,6 +214,7 @@ describe("KomgaAdapter.toNormalizedSeries", () => {
     expect(normalized.name).toBe("Series Name");
     expect(normalized.summary).toBeNull();
     expect(normalized.authors).toEqual([{ name: "Auteur", role: "writer" }]);
+    expect(normalized.ageRating).toBeNull();
   });
 });
 

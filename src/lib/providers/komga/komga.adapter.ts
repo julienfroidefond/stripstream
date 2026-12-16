@@ -72,6 +72,7 @@ export class KomgaAdapter {
       genres: series.metadata?.genres ?? [],
       tags: series.metadata?.tags ?? [],
       createdAt: series.created ?? null,
+      ageRating: series.metadata?.ageRating ?? null,
     };
   }
 

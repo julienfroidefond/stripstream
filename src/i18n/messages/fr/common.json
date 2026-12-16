@@ -600,6 +600,11 @@
       },
       "showMore": "Voir plus",
       "showLess": "Voir moins",
+      "ageRating": {
+        "label": "Âge conseillé",
+        "allAges": "Tout public",
+        "plus": "{{age}}+"
+      },
       "missing": "{{count}} manquant(s)",
       "seriesStatus": {
         "ongoing": "En cours",

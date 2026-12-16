@@ -600,6 +600,11 @@
       },
       "showMore": "Show more",
       "showLess": "Show less",
+      "ageRating": {
+        "label": "Age rating",
+        "allAges": "All ages",
+        "plus": "{{age}}+"
+      },
       "missing": "{{count}} missing",
       "seriesStatus": {
         "ongoing": "Ongoing",
