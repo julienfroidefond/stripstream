@@ -37,5 +37,6 @@ Decisions that shaped the current architecture and would be expensive or surpris
 | [0031](./0031-dense-collections-prefetch-on-intent.md) | Dense collections prefetch on intent, never on viewport entry. |
 | [0032](./0032-closed-by-default-auth-and-per-user-connections.md) | Accounts are closed by default, connections are per user, sessions are revalidated. |
 | [0033](./0033-session-revalidated-in-the-proxy.md) | The proxy revalidates the session against the database, not just the JWT signature. |
+| [0034](./0034-reader-progress-stable-route.md) | Reader progress writes use a stable same-origin route instead of a build-scoped server action. |
 
 New records use the next number and the same shape: a short title, one paragraph of context/decision/why, and optional `Considered options` / `Consequences` sections.

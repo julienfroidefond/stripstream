@@ -6,7 +6,7 @@ import type { NormalizedBook } from "@/lib/providers/types";
 
 const hoisted = vi.hoisted(() => ({
   replaceMock: vi.fn(),
-  updateReadProgressMock: vi.fn(),
+  persistReadProgressMock: vi.fn(),
   anonymous: { value: false },
 }));
 
@@ -14,8 +14,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: hoisted.replaceMock, push: vi.fn(), prefetch: vi.fn() }),
 }));
 
-vi.mock("@/app/actions/read-progress", () => ({
-  updateReadProgress: hoisted.updateReadProgressMock,
+vi.mock("@/lib/reader/read-progress-client", () => ({
+  persistReadProgress: hoisted.persistReadProgressMock,
 }));
 
 vi.mock("@/contexts/AnonymousContext", () => ({
@@ -73,8 +73,12 @@ describe("usePageNavigation", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     hoisted.anonymous.value = false;
     hoisted.replaceMock.mockReset();
-    hoisted.updateReadProgressMock.mockReset();
-    hoisted.updateReadProgressMock.mockResolvedValue({ success: true, message: "" });
+    hoisted.persistReadProgressMock.mockReset();
+    hoisted.persistReadProgressMock.mockResolvedValue({
+      success: true,
+      code: "OK",
+      message: "",
+    });
   });
 
   describe("initial page", () => {
@@ -126,7 +130,7 @@ describe("usePageNavigation", () => {
       });
 
       expect(result.current.currentPage).toBe(1);
-      expect(hoisted.updateReadProgressMock).not.toHaveBeenCalled();
+      expect(hoisted.persistReadProgressMock).not.toHaveBeenCalled();
     });
 
     it("moves to a valid page and debounces the sync", async () => {
@@ -137,10 +141,10 @@ describe("usePageNavigation", () => {
       });
 
       expect(result.current.currentPage).toBe(3);
-      expect(hoisted.updateReadProgressMock).not.toHaveBeenCalled();
+      expect(hoisted.persistReadProgressMock).not.toHaveBeenCalled();
 
       await waitFor(() =>
-        expect(hoisted.updateReadProgressMock).toHaveBeenCalledWith(
+        expect(hoisted.persistReadProgressMock).toHaveBeenCalledWith(
           "book-1",
           3,
           false,
@@ -156,8 +160,8 @@ describe("usePageNavigation", () => {
         result.current.navigateToPage(5);
       });
 
-      expect(hoisted.updateReadProgressMock).toHaveBeenCalledTimes(1);
-      expect(hoisted.updateReadProgressMock).toHaveBeenCalledWith(
+      expect(hoisted.persistReadProgressMock).toHaveBeenCalledTimes(1);
+      expect(hoisted.persistReadProgressMock).toHaveBeenCalledWith(
         "book-1",
         5,
         true,
@@ -172,7 +176,7 @@ describe("usePageNavigation", () => {
 
       unmount();
 
-      expect(hoisted.updateReadProgressMock).toHaveBeenCalledWith(
+      expect(hoisted.persistReadProgressMock).toHaveBeenCalledWith(
         "book-1",
         1,
         false,
@@ -188,8 +192,8 @@ describe("usePageNavigation", () => {
       });
       unmount();
 
-      expect(hoisted.updateReadProgressMock).toHaveBeenCalledTimes(1);
-      expect(hoisted.updateReadProgressMock).toHaveBeenCalledWith(
+      expect(hoisted.persistReadProgressMock).toHaveBeenCalledTimes(1);
+      expect(hoisted.persistReadProgressMock).toHaveBeenCalledWith(
         "book-1",
         3,
         false,
@@ -203,10 +207,10 @@ describe("usePageNavigation", () => {
       act(() => {
         result.current.navigateToPage(5);
       });
-      expect(hoisted.updateReadProgressMock).toHaveBeenCalledTimes(1);
+      expect(hoisted.persistReadProgressMock).toHaveBeenCalledTimes(1);
 
       unmount();
-      expect(hoisted.updateReadProgressMock).toHaveBeenCalledTimes(1);
+      expect(hoisted.persistReadProgressMock).toHaveBeenCalledTimes(1);
     });
 
     it("cancels a pending write when anonymous mode activates", () => {
@@ -226,7 +230,7 @@ describe("usePageNavigation", () => {
         });
         unmount();
 
-        expect(hoisted.updateReadProgressMock).not.toHaveBeenCalled();
+        expect(hoisted.persistReadProgressMock).not.toHaveBeenCalled();
       } finally {
         vi.useRealTimers();
       }
@@ -352,7 +356,7 @@ describe("usePageNavigation", () => {
 
       expect(result.current.currentPage).toBe(8);
       await waitFor(() =>
-        expect(hoisted.updateReadProgressMock).toHaveBeenCalledWith("book-1", 9, true, "series-1")
+        expect(hoisted.persistReadProgressMock).toHaveBeenCalledWith("book-1", 9, true, "series-1")
       );
     });
 
@@ -370,7 +374,7 @@ describe("usePageNavigation", () => {
       expect(result.current.currentPage).toBe(8);
       expect(result.current.showEndMessage).toBe(true);
       await waitFor(() =>
-        expect(hoisted.updateReadProgressMock).toHaveBeenCalledWith("book-1", 9, true, "series-1")
+        expect(hoisted.persistReadProgressMock).toHaveBeenCalledWith("book-1", 9, true, "series-1")
       );
     });
   });
@@ -384,10 +388,10 @@ describe("usePageNavigation", () => {
         result.current.navigateToPage(4);
       });
 
-      expect(hoisted.updateReadProgressMock).not.toHaveBeenCalled();
+      expect(hoisted.persistReadProgressMock).not.toHaveBeenCalled();
 
       unmount();
-      expect(hoisted.updateReadProgressMock).not.toHaveBeenCalled();
+      expect(hoisted.persistReadProgressMock).not.toHaveBeenCalled();
     });
   });
 });

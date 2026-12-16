@@ -2,8 +2,8 @@
 
 Stripstream expose deux surfaces côté serveur, et rien d'autre :
 
-- **Route Handlers** — les fichiers `route.ts` sous `src/app/api/`. Ce sont les seuls endpoints HTTP de l'application : authentification, recherche, streaming d'images et téléchargement du fichier source d'un tome.
-- **Server Actions** — les fichiers `"use server"` sous `src/app/actions/`. Elles remplacent les anciennes routes REST de lecture et de mutation (favoris, préférences, progression de lecture, configuration, administration…). Les composants clients les appellent directement, sans `fetch` HTTP interne.
+- **Route Handlers** — les fichiers `route.ts` sous `src/app/api/`. Ce sont les seuls endpoints HTTP de l'application : authentification, recherche, streaming d'images, téléchargement du fichier source d'un tome et écriture de la progression du lecteur.
+- **Server Actions** — les fichiers `"use server"` sous `src/app/actions/`. Elles remplacent les anciennes routes REST de lecture et de mutation (favoris, préférences, progression de lecture, configuration, administration…). Les composants clients les appellent directement, sans `fetch` HTTP interne — sauf l'écriture continue de progression du lecteur, qui passe par la route stable `POST /api/reader/progress` (ADR 0034) pour survivre à un redéploiement pendant qu'un livre reste ouvert.
 
 ## 🔐 Authentification
 
@@ -55,6 +55,12 @@ La politique de réponse est choisie par kind (`MEDIA_POLICIES`, `src/lib/media/
 - **Description** : recherche via le provider actif (`getProvider()` → `provider.search(query, limit)`). Query `q` (minimum 2 caractères), `limit` optionnel (défaut 6, borné entre 1 et 10). Renvoie un tableau de résultats normalisés, ou `[]` si `q` est trop court ou si aucun provider n'est configuré. C'est la seule route de recherche : l'ancien clone `/api/stripstream/search` a été supprimé.
 - **Authentification** : session NextAuth requise.
 - **Cache** : `Cache-Control: no-store`.
+
+### POST /api/reader/progress
+
+- **Description** : écriture de la progression du lecteur ouvert (ADR 0034). Son chemin est stable d'un build à l'autre, contrairement à l'ID d'une Server Action qui change à chaque redéploiement et faisait échouer les onglets de lecture restés ouverts. Corps JSON strict : `{ bookId: string non vide, page: entier positif, completed?: boolean (défaut false), seriesId?: string | null }`. Délègue à `writeReadProgress` (`src/lib/reader/read-progress-write.ts`), le même chemin que l'action `updateReadProgress` : provider actif via `getProvider()`, mode anonyme ignoré, invalidation `invalidateReadProgress(seriesId)` après succès. Répond un `ActionResult` (`200` succès ; `401`/`403`/`500` selon le code d'échec) avec `Cache-Control: no-store`. Refuse un `Sec-Fetch-Site` ni `same-origin` ni `none` (`403`) et un `Content-Type` autre que `application/json` (`415`) avant de lire le corps ; un corps invalide reçoit `400` sans toucher au provider. Le client lecteur (`persistReadProgress`, `src/lib/reader/read-progress-client.ts`) envoie le POST en `keepalive` et ramène le `401` du proxy à `AUTH_UNAUTHENTICATED`.
+- **Authentification** : session NextAuth requise via le proxy (une requête sans session reçoit son `401` JSON standard) ; le runner résout aussi l'utilisateur et le mode anonyme.
+- **Cache** : `Cache-Control: no-store` sur toutes les réponses de la route.
 
 > **Streaming navigateur** : les routes d'images ci-dessus sont destinées à la balise `<img>` du navigateur. L'authentification et les credentials des providers restent côté serveur ; le navigateur ne reçoit que le flux binaire.
 
@@ -142,7 +148,7 @@ Actions de connexion génériques (ADR 0030) : une action par opération, discri
 
 | Action | Rôle |
 | --- | --- |
-| `updateReadProgress` | Enregistre la progression de lecture (page, terminé) via le provider. Ignorée en mode anonyme. Invalide toujours `home`, `library-series`, `ratings-list` et `reading-stats`, puis `series-books:${seriesId}` quand `seriesId` est fourni, sinon tous les livres de la série. |
+| `updateReadProgress` | Enregistre la progression de lecture (page, terminé) via le provider ; utilisée par les surfaces de marquage hors lecteur (`ReadProgressMutationsProvider`). Le lecteur ouvert passe par la route stable `POST /api/reader/progress`, qui partage `writeReadProgress` (ADR 0034). Ignorée en mode anonyme. Invalide toujours `home`, `library-series`, `ratings-list` et `reading-stats`, puis `series-books:${seriesId}` quand `seriesId` est fourni, sinon tous les livres de la série. |
 | `deleteReadProgress` | Réinitialise la progression de lecture d'un livre et invalide les caches associés. Ignorée en mode anonyme. |
 | `updateSeriesReadStatus` | Marque **tous** les livres d'une série comme lus (`read: true`) ou non lus (`read: false`). Pagine les livres via `getAllSeriesBooks`, applique la progression livre par livre avec une concurrence bornée (`SERIES_WRITE_CONCURRENCY`), puis invalide les caches une seule fois. Renvoie `{ success, updated, total }` pour un retour « X / Y » côté UI. Ignorée en mode anonyme. |
 

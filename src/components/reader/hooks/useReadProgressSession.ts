@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import logger from "@/lib/logger";
 import type { NormalizedBook } from "@/lib/providers/types";
-import { updateReadProgress } from "@/app/actions/read-progress";
+import { persistReadProgress } from "@/lib/reader/read-progress-client";
 import { useToast } from "@/components/ui/use-toast";
 import { ERROR_CODES } from "@/constants/errorCodes";
 import { useAnonymous } from "@/contexts/AnonymousContext";
@@ -48,7 +48,7 @@ export function useReadProgressSession({
         anonymous: isAnonymous,
         persist: async (update) => {
           try {
-            const result = await updateReadProgress(
+            const result = await persistReadProgress(
               update.bookId,
               update.page,
               update.completed,

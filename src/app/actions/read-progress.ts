@@ -9,6 +9,7 @@ import {
   runProviderAction,
   type ActionResult,
 } from "@/lib/actions/action-runner";
+import { writeReadProgress } from "@/lib/reader/read-progress-write";
 
 /** Nombre d'écritures de progression simultanées lors d'un marquage de série. */
 const SERIES_WRITE_CONCURRENCY = 6;
@@ -21,18 +22,7 @@ export async function updateReadProgress(
   completed: boolean = false,
   seriesId?: string | null
 ): Promise<ReadProgressResult> {
-  return runProviderAction({
-    name: "updateReadProgress",
-    fallbackCode: ERROR_CODES.BOOK.PROGRESS_UPDATE_ERROR,
-    fallbackMessage: "Erreur lors de la mise à jour",
-    logContext: { bookId, page, completed, seriesId },
-    skipAnonymous: { message: "Progression ignorée en mode anonyme" },
-    invalidate: () => invalidateReadProgress(seriesId),
-    execute: async ({ provider }) => {
-      await provider.saveReadProgress(bookId, page, completed);
-      return { message: "Progression mise à jour" };
-    },
-  });
+  return writeReadProgress(bookId, page, completed, seriesId);
 }
 
 export async function deleteReadProgress(
