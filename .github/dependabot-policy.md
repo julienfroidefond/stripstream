@@ -40,7 +40,8 @@ Repository settings, not code:
 - `Quality (lint · typecheck · build)` required on `main` (see
   [`workflows/README.md`](./workflows/README.md#required-status-check));
 - a repository Actions policy allowing `pull_request_target` on
-  `.github/workflows/dependabot-auto-merge.yml` for the `dependabot[bot]` actor. Since
+  `.github/workflows/dependabot-auto-merge.yml` for the `dependabot[bot]` actor (and the
+  maintainer, so regular pull requests trigger the workflow and skip cleanly). Since
   2026-12-02 GitHub blocks `pull_request_target` by default in public repositories that have no
   explicit event policy, so without it every run fails at startup (`startup_failure`, zero jobs).
   The policy is repository configuration, not stored in the repository.
