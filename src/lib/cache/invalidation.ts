@@ -1,4 +1,4 @@
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { cacheTags } from "@/lib/cache/tags";
 import type { PreferencesPatch } from "@/lib/preferences/preferences-writer";
 import type { UserPreferences } from "@/types/preferences";
@@ -9,17 +9,37 @@ import type { UserPreferences } from "@/types/preferences";
  * endroit qui connaît cette correspondance, ce qui évite les listes recopiées
  * dans chaque action et les tags qu'on invalide sans producteur.
  *
- * `updateTag` est réservé aux Server Actions / Route Handlers : ce module ne
- * doit être importé que depuis ces contextes.
+ * `updateTag` n'est autorisé que dans une Server Action ; un Route Handler
+ * doit passer par `revalidateTag`. Ce module ne doit être importé que depuis
+ * ces contextes.
  */
 
+/** Contexte d'appel d'une recette : Server Action ou Route Handler. */
+export type InvalidationContext = "action" | "route";
+
+function invalidateTag(tag: string, context: InvalidationContext): void {
+  if (context === "action") {
+    updateTag(tag);
+    return;
+  }
+  // `{ expire: 0 }` conserve la sémantique immédiate d'`updateTag` : le
+  // prochain rendu attend la donnée fraîche au lieu de servir l'ancienne.
+  revalidateTag(tag, { expire: 0 });
+}
+
 /** Progression de lecture d'un livre, ou de toute une série. */
-export function invalidateReadProgress(seriesId?: string | null): void {
-  updateTag(cacheTags.home);
-  updateTag(cacheTags.allLibrarySeries);
-  updateTag(cacheTags.ratingsList);
-  updateTag(cacheTags.stats);
-  updateTag(seriesId ? cacheTags.seriesBooks(seriesId) : cacheTags.allSeriesBooks);
+export function invalidateReadProgress(
+  seriesId?: string | null,
+  context: InvalidationContext = "action"
+): void {
+  invalidateTag(cacheTags.home, context);
+  invalidateTag(cacheTags.allLibrarySeries, context);
+  invalidateTag(cacheTags.ratingsList, context);
+  invalidateTag(cacheTags.stats, context);
+  invalidateTag(
+    seriesId ? cacheTags.seriesBooks(seriesId) : cacheTags.allSeriesBooks,
+    context
+  );
 }
 
 /**

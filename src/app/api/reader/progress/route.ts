@@ -98,7 +98,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     payload.bookId,
     payload.page,
     payload.completed,
-    payload.seriesId
+    payload.seriesId,
+    "route"
   );
 
   return NextResponse.json(result, {

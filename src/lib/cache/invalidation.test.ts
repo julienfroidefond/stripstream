@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({
   updateTag: vi.fn(),
+  revalidateTag: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import {
   cacheTags,
   SERIES_RECOMMENDATIONS_CACHE_TAG,
@@ -25,6 +26,7 @@ import {
 } from "./invalidation";
 
 const updatedTags = () => vi.mocked(updateTag).mock.calls.map(([tag]) => tag);
+const revalidatedTags = () => vi.mocked(revalidateTag).mock.calls;
 const revalidatedPaths = () => vi.mocked(revalidatePath).mock.calls.map(([path]) => path);
 /** `usePaginatedGrid` n'envoie que la sous-clé de `displayMode` qui a changé. */
 const displayModePatch = { itemsPerPage: 60 };
@@ -62,6 +64,19 @@ describe("invalidateReadProgress", () => {
 
     expect(updatedTags()).toContain(cacheTags.allSeriesBooks);
     expect(updatedTags().some((tag) => tag.startsWith("series-books:"))).toBe(false);
+  });
+
+  it("uses revalidateTag with immediate expiration from a Route Handler", () => {
+    invalidateReadProgress("s1", "route");
+
+    expect(updateTag).not.toHaveBeenCalled();
+    expect(revalidatedTags()).toEqual([
+      [cacheTags.home, { expire: 0 }],
+      [cacheTags.allLibrarySeries, { expire: 0 }],
+      [cacheTags.ratingsList, { expire: 0 }],
+      [cacheTags.stats, { expire: 0 }],
+      [cacheTags.seriesBooks("s1"), { expire: 0 }],
+    ]);
   });
 });
 

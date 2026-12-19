@@ -57,7 +57,13 @@ describe("writeReadProgress", () => {
     });
     expect(provider.saveReadProgress).toHaveBeenCalledWith("book-1", 4, true);
     expect(mocks.invalidateReadProgress).toHaveBeenCalledTimes(1);
-    expect(mocks.invalidateReadProgress).toHaveBeenCalledWith("series-1");
+    expect(mocks.invalidateReadProgress).toHaveBeenCalledWith("series-1", "action");
+  });
+
+  it("forwards the Route Handler context to the invalidation recipe", async () => {
+    await writeReadProgress("book-1", 4, true, "series-1", "route");
+
+    expect(mocks.invalidateReadProgress).toHaveBeenCalledWith("series-1", "route");
   });
 
   it("uses the caller's preferences through the runner", async () => {
@@ -66,7 +72,7 @@ describe("writeReadProgress", () => {
     expect(mocks.requireUserId).toHaveBeenCalledTimes(1);
     expect(mocks.getPreferences).toHaveBeenCalledWith(7);
     expect(provider.saveReadProgress).toHaveBeenCalledWith("book-1", 2, false);
-    expect(mocks.invalidateReadProgress).toHaveBeenCalledWith(undefined);
+    expect(mocks.invalidateReadProgress).toHaveBeenCalledWith(undefined, "action");
   });
 
   it("skips the write in anonymous mode", async () => {

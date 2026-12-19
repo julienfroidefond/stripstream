@@ -48,7 +48,7 @@ describe("POST /api/reader/progress", () => {
     const response = await POST(post(VALID));
 
     expect(writeReadProgress).toHaveBeenCalledTimes(1);
-    expect(writeReadProgress).toHaveBeenCalledWith("book-1", 3, false, "series-1");
+    expect(writeReadProgress).toHaveBeenCalledWith("book-1", 3, false, "series-1", "route");
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
     await expect(response.json()).resolves.toEqual({
@@ -61,14 +61,14 @@ describe("POST /api/reader/progress", () => {
   it("defaults completed to false and seriesId to null", async () => {
     const response = await POST(post({ bookId: "book-1", page: 2 }));
 
-    expect(writeReadProgress).toHaveBeenCalledWith("book-1", 2, false, null);
+    expect(writeReadProgress).toHaveBeenCalledWith("book-1", 2, false, null, "route");
     expect(response.status).toBe(200);
   });
 
   it("normalizes an empty seriesId to null", async () => {
     await POST(post({ ...VALID, seriesId: "" }));
 
-    expect(writeReadProgress).toHaveBeenCalledWith("book-1", 3, false, null);
+    expect(writeReadProgress).toHaveBeenCalledWith("book-1", 3, false, null, "route");
   });
 
   it("accepts a non-browser client without a Sec-Fetch-Site header", async () => {
