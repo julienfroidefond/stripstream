@@ -80,7 +80,7 @@
     "jsdom": "^31.0.0",
     "knip": "^6.41.0",
     "postcss": "8.5.35",
-    "prisma": "^7.10.0",
+    "prisma": "^8.0.1",
     "tailwindcss": "4.3.5",
     "tsx": "^4.23.15",
     "tw-animate-css": "1.5.0",
